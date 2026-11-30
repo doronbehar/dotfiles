@@ -1,6 +1,0 @@
-click=launch-hasmail-mail-client
-
-[gmail]
-hostname=imap.gmail.com:993
-username=doron.behar@gmail.com
-password=env -u DBUS_SESSION_BUS_ADDRESS secret-tool lookup user doron.behar@gmail.com
