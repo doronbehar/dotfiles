@@ -141,6 +141,29 @@ if [[ -z "$MSYSTEM" ]]; then
 	export SSH_AUTH_SOCK="${HOME}/.ssh/agent.socket"
 fi
 
+# {{{1 Control what pinentry program is going to be used, using the wrapper at ~/.bin/pinentry
+if _command_exists gpg && tty -s; then
+	if _command_exists pinentry-curses; then
+		PINENTRY_USER_DATA="curses"
+	elif _command_exists pinentry-tty; then
+		PINENTRY_USER_DATA="tty"
+	else
+		PINENTRY_USER_DATA=""
+	fi
+	export PINENTRY_USER_DATA
+fi
+
+# {{{1 Nix stuff
+if _command_exists nix; then
+	# These are installed a bit more declaratively, see:
+	# https://github.com/doronbehar/.local_share_gh_extensions
+	#
+	# NOTE: That repo is not a submodule of my dotfiles repository, since the
+	# symlinks there should be relative, and their targets will become invalid if
+	# the repo is located in e.g `~/.files/.local/share/gh/extensions`.
+	export GH_NO_EXTENSION_UPDATE_NOTIFIER=1
+fi
+
 # - {{{1 local environmental variables
 if [[ -f "$HOME/.local/share/zsh/env/${HOST}" ]]; then
 	source "$HOME/.local/share/zsh/env/${HOST}"
