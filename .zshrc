@@ -340,6 +340,23 @@ unset i
 # Mainly useful on Windows systems...
 source ${ZDOTDIR:-$HOME}/.zsh/autoenv/autoenv.zsh
 
+if [[ ! -z "$MSYSTEM" ]]; then
+	if [[ ! -z "$TMUX" ]]; then
+		# Launch nvim via a .cmd→sh wrapper so that Claude Code (Windows native) can
+		# invoke it, and in which we perform a workaround for tmux with tmux.
+		alias claude='env VISUAL=nvim-claude-wrapper.cmd EDITOR=nvim-claude-wrapper.cmd claude'
+	fi
+	# https://github.com/msys2/MSYS2-packages/issues/3105 - MSYS2's dircolors
+	# (coreutils 9.0) doesn't know TERM=alacritty, which my Linux client forwards
+	# as-is over ssh, and silently leaves $LS_COLORS empty instead of erroring -
+	# even though terminfo (so `ls`/`tput`) know this terminal just fine. Patch it
+	# up for this one TERM value rather than papering over any unrecognized one.
+	if [[ $TERM == alacritty && -z $LS_COLORS ]]; then
+		test -r ${ZDOTDIR:-$HOME}/.dircolors && eval "$(TERM=xterm-256color dircolors -b ${ZDOTDIR:-$HOME}/.dircolors)" || eval "$(TERM=xterm-256color dircolors -b)"
+		zstyle ':completion:*:default' list-colors ${(s.:.)LS_COLORS}
+	fi
+fi
+
 # To profile startup
 #zprof
 

@@ -90,6 +90,57 @@ export INFO_PRINT_COMMAND="${HOME}/.bin/info-print"
 # - {{{1 FZF
 export FZF_DEFAULT_OPTS="--history=$HOME/.local/share/fzf/history"
 
+# {{{1 load credentials, only if needed
+if [[ -z "$__CREDENTIALS_SET" ]]; then
+	source ~/.credentials
+fi
+
+# - {{{1 msys2 / wsl dependent variables
+if [[ ! -z "$MSYSTEM" ]]; then
+	# Otherwise it builds the PATH from scratch and resets ZSH's
+	export MSYS2_PATH_TYPE=inherit
+	# Don't replace symlinks with copies.. Raise an error in case that's impossible
+	export MSYS=winsymlinks:nativestrict
+	# Instead of maintaining symlinks to `~/.local/bin/`, we prefer to do this per
+	# tool:
+	insert2PATH "$HOME/repos/git-fzf"
+	insert2PATH "$HOME/repos/tmux-url-select"
+	insert2PATH "$HOME/repos/direnv"
+	# For claude-code
+	insert2PATH "/c/Users/$USERNAME/.local/bin"
+	# Again, symlinks are a headache
+	export CLAUDE_CONFIG_DIR="$HOME/.files/.claude"
+	# This fixes a delicate issue with fzf-tab's previews happening when: fzf-tab
+	# calls fzf, which in turn uses `SHELL=$ZSH_NAME` to spawn preview commands.
+	# Usually `ZSH_NAME=zsh`, but ucrt64 fzf can't use that as a SHELL, since it is
+	# not aware of pure msys2 executables.
+	ZSH_NAME=/usr/bin/zsh
+	# Otherwise, msys2's ssh takes precedence and we wish to use the same truely
+	# Windows native implementation - mainly for the `ssh-agent.exe` running as a
+	# system service.
+	export PATH="/c/Program Files/OpenSSH:$PATH"
+fi
+# Browser (for xdg-open)
+if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
+	export BROWSER="/mnt/c/Program Files/Mozilla Firefox/firefox.exe"
+else
+	export BROWSER="firefox"
+fi
+
+# {{{1 Wayland - should work as is on most systems - including from wsl. If
+# not, debug this or use system local env at ~/.local/share/zsh/env/$HOST
+# https://wiki.archlinux.org/index.php/Wayland
+export QT_QPA_PLATFORM=wayland
+export SDL_VIDEODRIVER=wayland
+export CLUTTER_BACKEND=wayland
+# https://wiki.archlinux.org/index.php/Firefox#Wayland
+export MOZ_ENABLE_WAYLAND=1
+
+if [[ -z "$MSYSTEM" ]]; then
+	# on msys2 we use Windows' native OpenSSH auth agent etc.
+	export SSH_AUTH_SOCK="${HOME}/.ssh/agent.socket"
+fi
+
 # - {{{1 local environmental variables
 if [[ -f "$HOME/.local/share/zsh/env/${HOST}" ]]; then
 	source "$HOME/.local/share/zsh/env/${HOST}"
