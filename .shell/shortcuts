@@ -24,17 +24,6 @@ if _command_exists nix && [[ ! -z "$NIX_CONFIG" ]]; then
 	}
 fi
 
-# {{{1 replace classic 'cal' command with that of khal
-if _command_exists khal; then
-	alias cal='khal --color calendar | head -25'
-fi
-
-# {{{1 nautilus
-if _command_exists nautilus && _command_exists gio; then
-	# nautilus here
-	alias nau='gio open .'
-fi
-
 # {{{1 `maims` for quick selection screenshots
 if _command_exists maim; then
 	alias maims='maim --format=png -s -c 1,0,0.6'
@@ -80,22 +69,6 @@ mkcd(){
 	mkdir -p "$1" && cd "$1"
 }
 
-# {{{1 `taskwariror-tui
-if _command_exists taskwarrior-tui && [[ -d ~/.local/share/tasks ]]; then
-	alias tui=taskwarrior-tui
-fi
-
-# {{{1 `tmate` - terminal session
-if _command_exists tmate && [[ -f ~/.tmate.session ]] && [[ -f ~/.tmate-api.key ]] then
-	function tmate-self(){
-		# ~/.tmate.session is stored in my ~/.ssh/tmate.conf as well - secretly - not git tracked
-		# ~/.tmate-api.key is given by the web app.
-		while ! command tmate -n $(cat ~/.tmate.session) -k $(cat ~/.tmate-api.key) -a ~/.ssh/authorized_keys; do
-			echo Restarting tmate, after an unexpected error
-		done
-	}
-fi
-
 # {{{1 `ssh`, but with shell expansion disabled optionally
 ssh() {
 	local -a raw quoted
@@ -110,39 +83,6 @@ ssh() {
 		fi
 	done
 	command ssh "${raw[@]}" ${quoted[@]:+"${quoted[*]}"}
-}
-
-# {{{1 `oct` - for GNU Octave
-if _command_exists octave; then
-	alias oct=octave
-fi
-
-# {{{1 sed -e for any command from history
-hsub(){
-	local hist_index="$1"
-	if [ -z "$hist_index" ]; then
-		echo USAGE: hsub "<index>" "<sed filter>" >&2
-		return 1
-	fi
-	shift
-	local cmd_full="$(fc -l "$hist_index" "$hist_index")"
-	if [ -z "$cmd_full" ]; then
-		return 1
-	fi
-	local index
-	IFS=" " read index cmd <<< "$cmd_full"
-	if [[ -z "$@" ]]; then
-		echo $((hist_index - 1)): $cmd
-		return
-	fi
-	local cmd_file="$(mktemp -u -t hsub-cmd.XXXX)"
-	echo We are going to run:
-	echo =======
-	echo $cmd | sed "$@" | tee "$cmd_file"
-	echo =======
-	echo "Are you sure it's OK?"
-	read
-	source "$cmd_file"
 }
 
 # {{{1 lf related
