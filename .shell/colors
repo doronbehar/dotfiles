@@ -2,6 +2,15 @@
 # be needed to run this command again and again every time..
 TPUT_COLORS="$(tput colors)"
 
+# {{{1 pistol
+if _command_exists pistol; then
+	if [[ "$TPUT_COLORS" == 256 ]]; then
+		# Intentionally this is not inferred from the tty or something, see:
+		# https://github.com/doronbehar/pistol#chroma-formatters
+		export PISTOL_CHROMA_FORMATTER=terminal256
+	fi
+fi
+
 # {{{1 colored cat: src-highlite or bat
 if _command_exists bat; then
 	alias ccat='bat --style=plain --color=always --pager=never'

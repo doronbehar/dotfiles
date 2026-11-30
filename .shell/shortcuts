@@ -8,6 +8,14 @@ if _command_exists gopass; then
 	alias pass=gopass
 fi
 
+# {{{1 MPD related
+if _command_exists mpc && [ ! -z "$MPD_MUSIC_DIR" ]; then
+	# `cdmn` Go to the directory the current song played by mpd is located in
+	cdmn(){
+		cd "${MPD_MUSIC_DIR}/$(mpc current --format "%file%" | awk -F'/' '{for (i=1; i<=NF-1; ++i) printf $i"/"}')"
+	}
+fi
+
 # {{{1 replace shell script pass with gopass
 if _command_exists nix && [[ ! -z "$NIX_CONFIG" ]]; then
 	nixos-rebuild() {
@@ -136,5 +144,102 @@ hsub(){
 	read
 	source "$cmd_file"
 }
+
+# {{{1 lf related
+if _command_exists lf; then
+	export LF_LAST_DIR_PATH=${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/lf.$USER.lastdir
+	lf() {
+		local args=(-last-dir-path="$LF_LAST_DIR_PATH")
+		if [[ "$EDITOR" == "nvr" ]]; then
+			# Written with help of a LLM
+			local startpath=$PWD
+			local seen_path=0
+			for arg in "$@"; do
+				if [[ ! "$arg" =~ ^- ]]; then
+					if (( seen_path == 0 )); then
+						startpath=$arg
+						seen_path=1
+					else
+						echo "only single file or directory is allowed" >&2
+						return 2
+					fi
+				else
+					args+=("$arg")
+				fi
+			done
+			local user_args=$(printf "%s\n" "${args[@]}" | sed "s/'/''/g" | paste -sd' ' -)
+			nvr --remote-expr "lf#LF('${startpath}', 'edit', split('${user_args}'))"
+		else
+			command lf "$args" "$@"
+		fi
+	}
+	cdl() {
+		cd "$(<"$LF_LAST_DIR_PATH")"
+	}
+fi
+
+# {{{1 systemd related
+if _command_exists systemctl; then
+	if ! _command_exists poweroff; then
+		alias poweroff='systemctl poweroff'
+	fi
+	if ! _command_exists reboot; then
+		alias reboot='systemctl reboot'
+	fi
+	alias syu='systemctl --user'
+	alias syut='systemctl --user start'
+	alias syup='systemctl --user stop'
+	alias syur='systemctl --user restart'
+	alias syus='systemctl --user status'
+	alias sys='sudo systemctl'
+	alias syst='sudo systemctl start'
+	alias sysp='sudo systemctl stop'
+	alias sysr='sudo systemctl restart'
+	alias syss='sudo systemctl status'
+	# `juf` shows journalctl of all given systemd units
+	juf(){
+		eval journalctl --user --follow ${@/#/--unit }
+	}
+
+	# `jsf` shows journalctl of all given systemd units
+	jsf(){
+		eval sudo journalctl --follow ${@/#/--unit }
+	}
+fi
+
+# {{{1 Git related
+if _command_exists git; then
+	# {{{1 `cdg` cd into git repository (even if it's a submodule).
+	cdg(){
+		if [ -d .git ]; then
+			cd .git
+		elif [ -f .git ]; then
+			cd $(sed 's/gitdir: //g' .git)
+		elif [ -f config ]; then
+			# We are in a git dir already, and we would like to switch back to the work tree
+			if [[ "${PWD##*/}" == ".git" ]]; then
+				# This is it
+				cd ../
+				return
+			else
+				worktree="$(grep worktree config)"
+				cd ${worktree##* }
+				return
+			fi
+			echo cdg: could not identify current directory as a Git repository, bare or not
+		fi
+	}
+
+	# {{{1 `gitclone` git clone and cd into it
+	gitclone(){
+		if git clone "$@"; then
+			if [[ "$2" == "" ]]; then
+				cd "${1##*/}"
+			else
+				cd "$2"
+			fi
+		fi
+	}
+fi
 
 # vim: ft=zsh
