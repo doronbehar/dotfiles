@@ -115,10 +115,6 @@ if [[ ! -z "$MSYSTEM" ]]; then
 	# Usually `ZSH_NAME=zsh`, but ucrt64 fzf can't use that as a SHELL, since it is
 	# not aware of pure msys2 executables.
 	ZSH_NAME=/usr/bin/zsh
-	# Otherwise, msys2's ssh takes precedence and we wish to use the same truely
-	# Windows native implementation - mainly for the `ssh-agent.exe` running as a
-	# system service.
-	export PATH="/c/Program Files/OpenSSH:$PATH"
 fi
 # Browser (for xdg-open)
 if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
