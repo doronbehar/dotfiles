@@ -128,29 +128,11 @@ if [[ -f ~/.local/share/zsh/macros/${HOST} ]]; then
 	source ~/.local/share/zsh/macros/${HOST}
 fi
 
-
-# {{{1 xclip / xsel / wl-{copy,paste}
-# The existence / no existence of a command indicates the
-if _command_exists wl-copy; then
-	alias wlcp='wl-copy -p'
-	alias wlpp='wl-paste -p'
-	alias wlc='wl-copy'
-	alias wlp='wl-paste'
-	alias wlpng='wl-copy --type image/png'
-elif _command_exists xsel; then
-	# Xsel automatically detects if it's pasting or copying
-	alias wlcp='xsel -p'
-	alias wlpp='xsel -p'
-	alias wlc='xsel -b'
-	alias wlp='xsel -b'
-elif _command_exists xclip; then
-	# xclip automatically detects if it's pasting or copying
-	alias wlcp="xclip -selection primary"
-	alias wlpp="xclip -selection primary"
-	alias wlc="xclip -selection clipboard"
-	alias wlp="xclip -selection clipboard"
-# TODO: Check how this works with wsl launched from msys2 - from ssh and not
-elif _command_exists clip.exe; then
+# System Clipboard
+if [[ -f /etc/wsl.conf || ! -z "$MSYSTEM" ]]; then
+	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
+	# A clipboard method assembled originally for ssh clipboard sync but it
+	# should work on these systems 
 	export ZSH_SYSTEM_CLIPBOARD_METHOD="tcp"
 	function zsh-system-clipboard-set-tcp(){ tcp-clip-set; }
 	function zsh-system-clipboard-get-tcp(){ tcp-clip-get; }
@@ -158,10 +140,18 @@ elif _command_exists clip.exe; then
 	alias wlc="tcp-clip-set"
 	alias wlpp="tcp-clip-get"
 	alias wlcp="tcp-clip-set"
-	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
-	export TMUX_URL_SELECT_CLIP_CMD="tcp-clip-set"
+else
+	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
+	alias wlp='wl-paste'
+	alias wlpng='wl-copy --type image/png'
+	# In principle these shouldn't be needed with
+	# https://github.com/kirxkirx/gnome-wayland-clipboard-sync
+	alias wlcp='wl-copy -p'
+	alias wlpp='wl-paste -p'
 fi
-# sync with system clipboard, only if programs available
+# For https://github.com/dequis/tmux-url-select
+export TMUX_URL_SELECT_CLIP_CMD="$GIT_FZF_CLIPBOARD_COMMAND"
+alias wlc="$GIT_FZF_CLIPBOARD_COMMAND"
 # https://github.com/kutsan/zsh-system-clipboard
 if _command_exists xclip || _command_exists xsel || _command_exists wl-copy || _command_exists clip.exe; then
 	export ZSH_SYSTEM_CLIPBOARD_DISABLE_DEFAULT_MAPS=1
