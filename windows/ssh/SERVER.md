@@ -159,3 +159,7 @@ So `sshd_config` is strictly less capable here, and splitting the fix across two
 - **LLMNR drops queries occasionally.**
   Seen in practice: `ssh: Could not resolve hostname qog-server`, with an immediate retry resolving fine.
   It is multicast without DNS-style retry semantics, so transient misses are expected — fall back to the IP, and treat a DNS record or DHCP reservation as the real cure.
+- **TUI programs such as tmux & Neovim are buggy inside these ssh sessions.**
+  Don't rely on ssh for actual remote work - use it only for short sessions.
+  Using a remote desktop session is more appropriate anyway for this kind of workflow.
+  The ssh server can still be useful for more programmatic file transfer.
