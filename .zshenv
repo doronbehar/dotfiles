@@ -123,18 +123,18 @@ else
 	export BROWSER="firefox"
 fi
 
-# {{{1 Wayland - should work as is on most systems - including from wsl. If
-# not, debug this or use system local env at ~/.local/share/zsh/env/$HOST
-# https://wiki.archlinux.org/index.php/Wayland
-export QT_QPA_PLATFORM=wayland
-export SDL_VIDEODRIVER=wayland
-export CLUTTER_BACKEND=wayland
-# https://wiki.archlinux.org/index.php/Firefox#Wayland
-export MOZ_ENABLE_WAYLAND=1
 
 if [[ -z "$MSYSTEM" ]]; then
 	# on msys2 we use Windows' native OpenSSH auth agent etc.
 	export SSH_AUTH_SOCK="${HOME}/.ssh/agent.socket"
+	# Wayland - should work as is on most systems - including from wsl. If
+	# not, debug this or use system local env at ~/.local/share/zsh/env/$HOST
+	# https://wiki.archlinux.org/index.php/Wayland
+	export QT_QPA_PLATFORM=wayland
+	export SDL_VIDEODRIVER=wayland
+	export CLUTTER_BACKEND=wayland
+	# https://wiki.archlinux.org/index.php/Firefox#Wayland
+	export MOZ_ENABLE_WAYLAND=1
 fi
 
 # {{{1 Control what pinentry program is going to be used, using the wrapper at ~/.bin/pinentry
