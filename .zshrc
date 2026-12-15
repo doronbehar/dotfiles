@@ -130,7 +130,6 @@ fi
 
 # System Clipboard
 if [[ -f /etc/wsl.conf || ! -z "$MSYSTEM" ]]; then
-	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
 	# A clipboard method assembled originally for ssh clipboard sync but it
 	# should work on these systems 
 	export ZSH_SYSTEM_CLIPBOARD_METHOD="tcp"
@@ -141,7 +140,6 @@ if [[ -f /etc/wsl.conf || ! -z "$MSYSTEM" ]]; then
 	alias wlpp="tcp-clip-get"
 	alias wlcp="tcp-clip-set"
 else
-	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
 	alias wlp='wl-paste'
 	alias wlpng='wl-copy --type image/png'
 	# In principle these shouldn't be needed with
@@ -149,8 +147,6 @@ else
 	alias wlcp='wl-copy -p'
 	alias wlpp='wl-paste -p'
 fi
-# For https://github.com/dequis/tmux-url-select
-export TMUX_URL_SELECT_CLIP_CMD="$GIT_FZF_CLIPBOARD_COMMAND"
 alias wlc="$GIT_FZF_CLIPBOARD_COMMAND"
 # https://github.com/kutsan/zsh-system-clipboard
 if _command_exists xclip || _command_exists xsel || _command_exists wl-copy || _command_exists clip.exe; then

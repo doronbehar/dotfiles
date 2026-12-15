@@ -116,12 +116,16 @@ if [[ ! -z "$MSYSTEM" ]]; then
 	# not aware of pure msys2 executables.
 	ZSH_NAME=/usr/bin/zsh
 fi
-# Browser (for xdg-open)
+# Browser (for xdg-open) & clipboard (for various programs)
 if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
 	export BROWSER="/mnt/c/Program Files/Mozilla Firefox/firefox.exe"
+	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
 else
 	export BROWSER="firefox"
+	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
 fi
+# For https://github.com/doronbehar/tmux-url-select
+export TMUX_URL_SELECT_CLIP_CMD="$GIT_FZF_CLIPBOARD_COMMAND"
 
 
 if [[ -z "$MSYSTEM" ]]; then
