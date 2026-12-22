@@ -1,0 +1,5 @@
+# Share the Windows host network interfaces with WSL, instead of using a
+# NAT-ed virtual switch. Needed to reach SMB shares that only resolve to a
+# link-local IPv6 address (e.g. \\ZENIX\GeneralFolder in the lab).
+[wsl2]
+networkingMode=mirrored
