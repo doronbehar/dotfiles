@@ -129,7 +129,7 @@ if [[ -f ~/.local/share/zsh/macros/${HOST} ]]; then
 fi
 
 # System Clipboard
-if [[ -f /etc/wsl.conf || ! -z "$MSYSTEM" ]]; then
+if [[ ! -z "$MSYSTEM" ]]; then
 	# A clipboard method assembled originally for ssh clipboard sync but it
 	# should work on these systems 
 	export ZSH_SYSTEM_CLIPBOARD_METHOD="tcp"

@@ -136,7 +136,7 @@ if [[ -z "$MSYSTEM" ]]; then
 	export MOZ_ENABLE_WAYLAND=1
 fi
 
-if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
+if [[ ! -z "$MSYSTEM" ]]; then
 	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
 else
 	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
