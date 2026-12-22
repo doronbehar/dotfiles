@@ -119,14 +119,9 @@ fi
 # Browser (for xdg-open) & clipboard (for various programs)
 if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
 	export BROWSER="/mnt/c/Program Files/Mozilla Firefox/firefox.exe"
-	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
 else
 	export BROWSER="firefox"
-	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
 fi
-# For https://github.com/doronbehar/tmux-url-select
-export TMUX_URL_SELECT_CLIP_CMD="$GIT_FZF_CLIPBOARD_COMMAND"
-
 
 if [[ -z "$MSYSTEM" ]]; then
 	# on msys2 we use Windows' native OpenSSH auth agent etc.
@@ -140,6 +135,14 @@ if [[ -z "$MSYSTEM" ]]; then
 	# https://wiki.archlinux.org/index.php/Firefox#Wayland
 	export MOZ_ENABLE_WAYLAND=1
 fi
+
+if [[ ! -z "$MSYSTEM" || -f /etc/wsl.conf ]]; then
+	export GIT_FZF_CLIPBOARD_COMMAND="tcp-clip-set"
+else
+	export GIT_FZF_CLIPBOARD_COMMAND="wl-copy"
+fi
+# For https://github.com/doronbehar/tmux-url-select
+export TMUX_URL_SELECT_CLIP_CMD="$GIT_FZF_CLIPBOARD_COMMAND"
 
 # {{{1 Control what pinentry program is going to be used, using the wrapper at ~/.bin/pinentry
 if _command_exists gpg && tty -s; then
